@@ -138,20 +138,21 @@ addEventListener('scroll', hideTip, { passive: true });
 const AR = {
   roles: ['Prior best', 'Side4Video (baseline)', 'MOSS (ours)'],
   span: true,
+  pill: 'left',
   panels: [
-    { title: 'Something-Something V1', dom: [56, 68], ticks: [56, 60, 64, 68], bars: [
+    { title: 'Something-Something V1', dom: [60, 66], ticks: [60, 62, 64, 66], bars: [
       { n: 'ATM', d: 'full FT', full: 'ATM, ViT-L/14 (full fine-tuning)', v: 64.0 },
       { n: 'Side4Video', d: 'ViT-L', full: 'Side4Video, ViT-L/14', v: 62.4 },
       { n: 'MOSS', d: 'ViT-L', full: 'MOSS-L (ours), ViT-L/14', v: 64.8 }] },
-    { title: 'Something-Something V2', dom: [66, 78], ticks: [66, 70, 74, 78], bars: [
+    { title: 'Something-Something V2', dom: [70, 76], ticks: [70, 72, 74, 76], bars: [
       { n: 'MoTED', d: 'ViT-L', full: 'MoTED, ViT-L/14 (text supervision)', v: 73.8 },
       { n: 'Side4Video', d: 'ViT-L', full: 'Side4Video, ViT-L/14', v: 73.2 },
       { n: 'MOSS', d: 'ViT-L', full: 'MOSS-L (ours), ViT-L/14', v: 74.4 }] },
-    { title: 'Diving48', dom: [84, 96], ticks: [84, 88, 92, 96], bars: [
+    { title: 'Diving48', dom: [84, 94], ticks: [84, 86, 88, 90, 92, 94], bars: [
       { n: 'FocalNet', d: 'Video-B', full: 'Video-FocalNet-B', v: 90.8 },
       { n: 'Side4Video', d: 'ViT-B', full: 'Side4Video, ViT-B/16 (reproduced)', v: 88.6 },
       { n: 'MOSS', d: 'ViT-L', full: 'MOSS-L (ours), ViT-L/14', v: 92.7, extra: 'MOSS-B: 91.2' }] },
-    { title: 'FineGym99', dom: [86, 98], ticks: [86, 90, 94, 98], bars: [
+    { title: 'FineGym99', dom: [86, 96], ticks: [86, 88, 90, 92, 94, 96], bars: [
       { n: 'VT-CE', d: '', full: 'VT-CE', v: 91.4 },
       { n: 'Side4Video', d: 'ViT-B', full: 'Side4Video, ViT-B/16 (reproduced)', v: 92.3 },
       { n: 'MOSS', d: 'ViT-L', full: 'MOSS-L (ours), ViT-L/14', v: 94.7, extra: 'MOSS-B: 93.9' }] },
@@ -175,18 +176,19 @@ const ROBOT_BARS = (a, b, c) => [
   { n: '+ MOSS', d: 'ours', s: 'MOSS', full: 'ContextVLA + MOSS (ours)', v: c }];
 const ROBOT = {
   roles: ['GR00T-N1.5 (single frame)', 'ContextVLA (multi-frame baseline)', 'ContextVLA + MOSS (ours)'],
+  pill: 'left',
   panels: [
-    { title: 'RoboCasa-Kitchen', bars: ROBOT_BARS(62.4, 64.0, 66.9) },
+    { title: 'RoboCasa-Kitchen', dom: [60, 70], ticks: [60, 62, 64, 66, 68, 70], bars: ROBOT_BARS(62.4, 64.0, 66.9) },
     { title: 'MoveSense L/R', bars: ROBOT_BARS(60.0, 67.5, 95.8) },
     { title: 'MoveSense CW/CCW', bars: ROBOT_BARS(35.4, 42.7, 99.0) },
     { title: 'PongPredict', bars: ROBOT_BARS(40.7, 51.9, 81.5) },
     { title: 'Conveyor PnP', bars: ROBOT_BARS(41.7, 54.2, 87.5) },
-  ].map((p) => ({ ...p, dom: [0, 130], ticks: [0, 25, 50, 75, 100] })),   // headroom above 100 holds the arrow
+  ].map((p) => ({ dom: [0, 115], ticks: [0, 25, 50, 75, 100], ...p })),   // headroom above 100 holds the arrow
 };
 
 /* ---------- column panel: context bars, then MOSS, then the arrow and the gain ---------- */
 const H = 244, M = { t: 22, r: 4, b: 38, l: 30 };
-function drawPanel(plot, p, pi) {
+function drawPanel(plot, p, pi, side) {
   const W = Math.max(140, Math.round(plot.clientWidth));
   if (plot._w === W) return;
   plot._w = W;
@@ -228,13 +230,24 @@ function drawPanel(plot, p, pi) {
 
   // arrow: from above the baseline's value to above MOSS's value, arching over both
   const x1 = cx(1), x2 = cx(2), y1 = y(b1.v) - 22, y2 = y(b2.v) - 22;
-  const apex = Math.max(30, Math.min(y1, y2) - 16);
+  const left = side === 'left', apex = Math.max(left ? 8 : 30, Math.min(y1, y2) - 16);
   const ar = el('svg:g', { class: 'arrow', 'aria-hidden': 'true' }, s);
   const path = el('svg:path', { d: `M${x1},${y1}C${x1},${apex} ${x2},${apex} ${x2},${y2 - 6}` }, ar);
   el('svg:path', { class: 'head', d: `M${x2 - 4.5},${y2 - 7}L${x2 + 4.5},${y2 - 7}L${x2},${y2 + 1}Z` }, ar);
   const pill = el('svg:g', { class: 'pill', 'aria-hidden': 'true' }, s);
-  const label = `${sgn(gain)}%p`, pwid = label.length * 6.9 + 14, pc = apex - 13;
-  const px = Math.min(Math.max((x1 + x2) / 2, M.l + pwid / 2), W - M.r - pwid / 2);
+  const label = `${sgn(gain)}%p`;
+  let pwid = label.length * 6.9 + 14, pc = apex - 13, px;
+  if (left) {
+    // beside the rising stem, just under the top of the arc and clear of the first bar's value
+    if (pwid > x1 - M.l) { pill.classList.add('sm'); pwid = label.length * 6.3 + 10; }
+    px = Math.max(M.l - 4 + pwid / 2, x1 - 5 - pwid / 2);
+    const arcTop = 0.75 * apex + 0.125 * (y1 + y2 - 6);
+    pc = arcTop + Math.min(14, (y1 - arcTop) / 2);
+    if (px - pwid / 2 < cx(0) + 16) pc = Math.min(pc, y(b0.v) - 29);
+    pc = Math.max(11, pc);
+  } else {
+    px = Math.min(Math.max((x1 + x2) / 2, M.l + pwid / 2), W - M.r - pwid / 2);
+  }
   el('svg:rect', { x: px - pwid / 2, y: pc - 10, width: pwid, height: 20, rx: 10 }, pill);
   el('svg:text', { x: px, y: pc + 4, 'text-anchor': 'middle' }, pill, label);
 
@@ -253,7 +266,7 @@ function chartGroup(id, data) {
     el('h4', {}, panel, p.title);
     return [el('div', { class: 'plot' }, panel), p, i];
   });
-  const draw = () => plots.forEach(([plot, p, i]) => drawPanel(plot, p, i));
+  const draw = () => plots.forEach(([plot, p, i]) => drawPanel(plot, p, i, data.pill));
   draw();
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(host);
   document.fonts?.ready.then(() => { plots.forEach(([plot]) => { plot._w = 0; }); draw(); });

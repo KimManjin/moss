@@ -317,6 +317,7 @@ figcaption b { color: var(--ink); }
 .arrow .head { fill: var(--accent); stroke: none; }
 .pill rect { fill: var(--pill); }
 .pill text { fill: var(--pill-ink); font: 600 11.5px var(--font-mono); }
+.pill.sm text { font-size: 10.5px; }
 .bar .hit { fill: transparent; }
 .bar:focus { outline: none; }
 .bar:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
