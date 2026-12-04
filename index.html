@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOSS: Exploring Multi-Order Self-Similarity for Motion Understanding</title>
+<meta name="description" content="MOSS (NeurIPS 2026): higher-order space-time self-similarity reveals motion flows, motion segments, and their layout. A lightweight module that improves action recognition, motion-centric video QA, and robot policies.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exploring Multi-Order Self-Similarity for Motion Understanding">
+<meta property="og:description" content="Higher-order STSS reveals motion flows, motion segments, and their layout. One lightweight module improves action recognition, motion-centric video QA, and robot policies.">
+<meta property="og:url" content="https://kimmanjin.github.io/moss/">
+<meta property="og:image" content="https://kimmanjin.github.io/moss/static/images/og_card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f4f1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f7a1f'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><i class="brand-mark" aria-hidden="true"></i>MOSS</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#abstract">overview</a>
+      <a href="#stss">high-order STSS</a>
+      <a href="#method">method</a>
+      <a href="#results">results</a>
+      <a href="#videos">videos</a>
+      <a href="#citation">citation</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== Title ===== -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="venue">NeurIPS 2026</p>
+      <h1 class="title-name">Exploring <span class="w">M</span>ulti-<span class="w">O</span>rder <span class="w">S</span>elf-<span class="w">S</span>imilarity for Motion Understanding</h1>
+
+      <div class="authors">
+        <span class="a"><a href="https://kimmanjin.github.io/">Manjin Kim</a><sup>1*</sup></span>
+        <span class="a"><a href="https://arunos728.github.io/">Heeseung Kwon</a><sup>2*</sup></span>
+        <span class="a"><a href="https://lear.inrialpes.fr/people/alahari/">Karteek Alahari</a><sup>3</sup></span>
+        <span class="a"><a href="https://cvlab.postech.ac.kr/~mcho/">Minsu Cho</a><sup>1,2</sup></span>
+      </div>
+      <div class="affils">
+        <span><sup>1</sup>POSTECH</span>
+        <span><sup>2</sup>RLWRLD</span>
+        <span><sup>3</sup>Univ. Grenoble Alpes, Inria, CNRS, Grenoble INP, LJK</span>
+        <span class="eqc"><sup>*</sup>equal contribution</span>
+      </div>
+
+      <div class="links">
+        <a class="btn" href="static/MOSS_NeurIPS2026.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9.5 2v2.5H12z"/></svg>Paper
+        </a>
+        <!-- Code: replace this <a> with  <a class="btn ghost" href="https://github.com/..."> once the repository is public -->
+        <a class="btn ghost" aria-disabled="true" title="The code will be released here">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg>Code <span class="soon">coming soon</span>
+        </a>
+        <a class="btn ghost" href="#videos">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Videos
+        </a>
+        <a class="btn ghost" href="#citation">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h5v5H4.5c0 1.6.9 2.6 2.5 3v2c-3-.4-5-2.6-5-6zm7 0h5v5h-2.5c0 1.6.9 2.6 2.5 3v2c-3-.4-5-2.6-5-6z"/></svg>BibTeX
+        </a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <figure class="teaser">
+        <div class="teaser-grid">
+          <div class="tz"><img src="static/images/teaser_stss.webp" alt="Video frames of a hand moving a pen with a red query on the pen, followed by the 1st-, 2nd-, and 3rd-order self-similarity maps of that query across five frames." width="1800" height="1298"></div>
+          <div class="tz"><img src="static/images/teaser_radar.webp" alt="Radar chart of MOSS against baselines on ten benchmarks: Diving48 92.7 (+4.1), Something-Something V2 74.4 (+1.2), V1 64.8 (+2.4), Conveyor PnP 87.5 (+33.3), PongPredict 81.5 (+29.6), MoveSense average 97.4 (+42.3), RoboCasa-Kitchen 66.9 (+2.9), FAVOR-Bench 46.6 (+1.1), MotionBench 54.2 (+2.8), FineGym99 94.7 (+2.4)." width="1300" height="1196"></div>
+        </div>
+        <figcaption><b>Multi-order space-time self-similarities (STSS) for motion understanding.</b> <span class="pos" data-wide="left" data-narrow="top"></span> Given a red query, the 1st-, 2nd-, and 3rd-order STSS identify motion flows, motion segments, and the layout of motion segments, respectively. <span class="pos" data-wide="right" data-narrow="bottom"></span> Leveraging multi-order STSS captures diverse spatio-temporal dynamics and improves performance across video action recognition, motion-centric video VQA, and robotic tasks.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <!-- ===== TL;DR ===== -->
+    <section class="tldr" aria-label="Summary">
+      <span class="eyebrow">TL;DR</span>
+      <p class="tldr-goal">Take the self-similarity of a self-similarity: each order exposes a different level of motion, and one lightweight module puts them to work for better understanding.</p>
+      <div class="tldr-cards">
+        <article class="tl-card">
+          <span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg></span>
+          <h3>Higher-order STSS.</h3>
+          <p>Recomputing self-similarity reveals motion flows (1st order), motion segments (2nd), and their layout (3rd).</p>
+        </article>
+        <article class="tl-card">
+          <span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4C10 4 5 9 5 19"/><path d="M5 19c6 0 13-3 15-15"/><path d="M9 15l5-5"/></svg></span>
+          <h3>Lightweight.</h3>
+          <p>A plug-in module that adds only marginal parameters, compute, and latency to the model it joins.</p>
+        </article>
+        <article class="tl-card">
+          <span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <h3>Motion understanding.</h3>
+          <p>Improves video models and video LLMs on 4 action recognition and 2 motion-centric video QA benchmarks.</p>
+        </article>
+        <article class="tl-card">
+          <span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h8M8 20v-5l4-4 4 3 3-5"/><circle cx="12" cy="11" r="1.6"/><circle cx="16" cy="14" r="1.6"/><path d="M19 9l2-2"/></svg></span>
+          <h3>Robot policies.</h3>
+          <p>Helps a VLA perceive and react to dynamic changes in the scene, in simulation and on real robots.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Abstract ===== -->
+    <section class="block" id="abstract">
+      <div class="head">
+        <span class="eyebrow">Overview</span>
+        <h2>Abstract</h2>
+      </div>
+      <p class="abs">Space-time self-similarity (STSS), which captures visual correspondences across frames, provides an effective way to represent temporal dynamics for video understanding. In this work, we explore higher-order STSS and demonstrate how STSSs at different orders reveal distinct aspects of these dynamics. We then introduce the Multi-Order Self-Similarity (MOSS) module, a lightweight neural module designed to learn and integrate multi-order STSS features. It can be applied to a wide range of motion-centric tasks with only marginal computational cost and memory overhead. Extensive experiments on video action recognition, motion-centric video VQA, and robotic tasks consistently demonstrate substantial improvements, validating the broad applicability of MOSS as a general motion modeling module.</p>
+    </section>
+
+    <!-- ===== High-order STSS ===== -->
+    <section class="block" id="stss">
+      <div class="head">
+        <span class="eyebrow">High-order self-similarity</span>
+        <h2>The self-similarity of a self-similarity, computed recursively</h2>
+        <p class="lede">STSS describes every position by its similarities to a space-time neighborhood, its local window. It suppresses appearance and keeps the structure of correspondences. The STSS transform <span class="m"><i>f</i></span> maps a feature map to a self-similarity tensor, and an STSS encoder <span class="m"><i>g</i></span> maps the tensor back to a feature map. Alternating the two gives STSS of any order.</p>
+      </div>
+
+      <figure class="fig-wide stage-fig" id="fig-transform">
+        <div class="stage" data-s="3">
+          <img src="static/images/fig_transform.webp" alt="High-order STSS transformation. Left: the STSS transform f turns features F of shape (T,H,W,C) into S(1) of shape (T,H,W,L,U,V). Right: an encoder g maps S(1) back to M(1) of shape (T,H,W,C), and f gives S(2); repeating gives S(n)." width="2000" height="755" loading="lazy">
+        </div>
+        <div class="stage-bar" role="group" aria-label="Order shown in the figure">
+          <button type="button" data-s="1"><span class="n">1</span><span class="m"><b>S</b><sup>(1)</sup> = <i>f</i>(<b>F</b>)</span></button>
+          <button type="button" data-s="2"><span class="n">2</span><span class="m"><b>S</b><sup>(2)</sup> = <i>f</i>(<i>g</i>(<b>S</b><sup>(1)</sup>))</span></button>
+          <button type="button" data-s="3"><span class="n">n</span><span class="m"><b>S</b><sup>(n)</sup> = <i>f</i>(<i>g</i>(<b>S</b><sup>(n−1)</sup>))</span></button>
+          <button type="button" class="replay" id="stage-replay" aria-label="Replay figure animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7l1.4.5A4 4 0 1 0 8 4v2L4.8 3.3 8 .5z"/></svg></button>
+        </div>
+        <figcaption><b>High-order STSS transformation.</b> The STSS transform <span class="m"><i>f</i></span> computes, for each position of <span class="m"><b>F</b></span>, cosine similarities to its <span class="m">(<i>L</i>, <i>U</i>, <i>V</i>)</span> space-time neighborhood. The encoder <span class="m"><i>g</i></span> turns <span class="m"><b>S</b><sup>(<i>n</i>)</sup></span> into a feature map <span class="m"><b>M</b><sup>(<i>n</i>)</sup></span>, from which the next order is computed.</figcaption>
+      </figure>
+
+      <div class="eq" role="math" aria-label="S of n equals f of F when n is 1, and f of g of S of n minus 1 when n is 2 or more.">
+        <span class="m"><b>S</b><sup>(<i>n</i>)</sup> =</span>
+        <span class="cases m">
+          <span><i>f</i>(<b>F</b>)</span><span class="cond">if <i>n</i> = 1</span>
+          <span><i>f</i> ∘ <i>g</i>(<b>S</b><sup>(<i>n</i>−1)</sup>)</span><span class="cond">if <i>n</i> ≥ 2</span>
+        </span>
+        <span class="eq-shape"><span class="m"><b>F</b>, <b>M</b><sup>(<i>n</i>)</sup></span> ∈ ℝ<sup><i>T</i>×<i>H</i>×<i>W</i>×<i>C</i></sup> &nbsp;·&nbsp; <span class="m"><b>S</b><sup>(<i>n</i>)</sup></span> ∈ ℝ<sup><i>T</i>×<i>H</i>×<i>W</i>×<i>L</i>×<i>U</i>×<i>V</i></sup></span>
+      </div>
+
+      <h3 class="sub">Each order reveals a different structure of motion</h3>
+      <p class="sub-lede">Each map shows how similar every position, in all five frames, is to one query. Scroll to add one order at a time.</p>
+
+      <div class="scrolly" id="scrolly" data-src="toy" data-step="0">
+        <div class="sv">
+          <div class="sv-card">
+            <div class="sv-top">
+              <div class="seg" id="sv-src" role="group" aria-label="Example clip">
+                <button type="button" data-src="toy" aria-pressed="true">Toy example</button>
+                <button type="button" data-src="real" aria-pressed="false">Real video</button>
+              </div>
+              <div class="pips" role="group" aria-label="Jump to order">
+                <button type="button" data-go="0">video</button>
+                <button type="button" data-go="1">1st</button>
+                <button type="button" data-go="2">2nd</button>
+                <button type="button" data-go="3">3rd</button>
+              </div>
+            </div>
+            <div class="rows">
+              <div class="row" data-k="0">
+                <span class="rl">video<b class="m">F</b></span>
+                <div class="rimg">
+                  <div class="frames v-toy" role="img" aria-label="Toy clip, five frames: two sets of a blue circle, a red heart, and a green cube; one set moves horizontally, the other vertically. A small orange square marks the query on a green cube in the middle frame, and an orange box marks its local window in every frame."><img src="static/images/stss/toy_rgb_1.webp" alt="" width="320" height="320"><img src="static/images/stss/toy_rgb_2.webp" alt="" width="320" height="320"><img src="static/images/stss/toy_rgb_3.webp" alt="" width="320" height="320"><img src="static/images/stss/toy_rgb_4.webp" alt="" width="320" height="320"><img src="static/images/stss/toy_rgb_5.webp" alt="" width="320" height="320"></div>
+                  <div class="frames v-real" role="img" aria-label="Real clip, five frames: a hand moves a pen to the left; a red square on the pen in the middle frame marks the query."><img src="static/images/stss/real_rgb_1.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_rgb_2.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_rgb_3.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_rgb_4.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_rgb_5.webp" alt="" width="300" height="323" loading="lazy"></div>
+                </div>
+              </div>
+              <div class="row" data-k="1">
+                <span class="rl"><i class="od o1" aria-hidden="true"></i>1st<span class="m"><b>S</b><sup>(1)</sup></span></span>
+                <div class="rimg">
+                  <div class="frames v-toy" role="img" aria-label="1st-order STSS of the toy query: both green cubes are bright, including the cube in the other set."><img src="static/images/stss/toy_o1_1.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o1_2.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o1_3.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o1_4.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o1_5.webp" alt="" width="320" height="320" loading="lazy"></div>
+                  <div class="frames v-real" role="img" aria-label="1st-order STSS of the real query: a compact green blob follows the pen leftward."><img src="static/images/stss/real_o1_1.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o1_2.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o1_3.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o1_4.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o1_5.webp" alt="" width="300" height="323" loading="lazy"></div>
+                  <span class="ph" aria-hidden="true">1st-order STSS</span>
+                </div>
+              </div>
+              <div class="row" data-k="2">
+                <span class="rl"><i class="od o2" aria-hidden="true"></i>2nd<span class="m"><b>S</b><sup>(2)</sup></span></span>
+                <div class="rimg">
+                  <div class="frames v-toy" role="img" aria-label="2nd-order STSS of the toy query: the circle, heart, and cube that move with the query are bright; the other set is dark."><img src="static/images/stss/toy_o2_1.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o2_2.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o2_3.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o2_4.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o2_5.webp" alt="" width="320" height="320" loading="lazy"></div>
+                  <div class="frames v-real" role="img" aria-label="2nd-order STSS of the real query: the hand and the pen, which move together, are green; the other hand and the ball are pink."><img src="static/images/stss/real_o2_1.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o2_2.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o2_3.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o2_4.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o2_5.webp" alt="" width="300" height="323" loading="lazy"></div>
+                  <span class="ph" aria-hidden="true">2nd-order STSS</span>
+                </div>
+              </div>
+              <div class="row" data-k="3">
+                <span class="rl"><i class="od o3" aria-hidden="true"></i>3rd<span class="m"><b>S</b><sup>(3)</sup></span></span>
+                <div class="rimg">
+                  <div class="frames v-toy" role="img" aria-label="3rd-order STSS of the toy query: both sets light up, strongest around the query's set, showing the layout of the two motion segments."><img src="static/images/stss/toy_o3_1.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o3_2.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o3_3.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o3_4.webp" alt="" width="320" height="320" loading="lazy"><img src="static/images/stss/toy_o3_5.webp" alt="" width="320" height="320" loading="lazy"></div>
+                  <div class="frames v-real" role="img" aria-label="3rd-order STSS of the real query: pink lines trace the boundaries between the moving hand-and-pen region and the rest."><img src="static/images/stss/real_o3_1.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o3_2.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o3_3.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o3_4.webp" alt="" width="300" height="323" loading="lazy"><img src="static/images/stss/real_o3_5.webp" alt="" width="300" height="323" loading="lazy"></div>
+                  <span class="ph" aria-hidden="true">3rd-order STSS</span>
+                </div>
+              </div>
+            </div>
+            <div class="sv-key">
+              <span class="v-toy"><i class="kq" aria-hidden="true"></i>query</span>
+              <span class="v-toy"><i class="kw" aria-hidden="true"></i><span>local window<span class="k-long">: the space-time neighborhood the query is compared with</span></span></span>
+              <span class="v-toy">maps: brighter = more similar to the query</span>
+              <span class="v-real"><i class="kq red" aria-hidden="true"></i>query</span>
+              <span class="v-real">maps: green = positive, pink = negative similarity to the query</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <article class="step" data-step="0">
+            <p class="step-k">Input</p>
+            <h3>Video frames</h3>
+            <p class="v-toy">A synthetic clip with two sets of objects. Each set has a blue circle, a red heart, and a green cube, and moves as one: one set horizontally, the other vertically. The query is the small orange square on a green cube in the middle frame, and the orange box in every frame is its local window.</p>
+            <p class="v-real">A real clip: a hand moves a pen to the left. The query is the red square on the pen in the middle frame.</p>
+          </article>
+          <article class="step" data-step="1">
+            <p class="step-k"><i class="od o1" aria-hidden="true"></i>1st order</p>
+            <h3>Motion flows</h3>
+            <p class="formula"><span class="m"><b>S</b><sup>(1)</sup> = <i>f</i>(<b>F</b>)</span></p>
+            <p class="struct">the structure of similar <b>appearance</b></p>
+            <p class="v-toy">Correspondences by appearance trace the query's motion flow. But the look-alike green cube in the other set lights up too: appearance alone cannot tell them apart.</p>
+            <p class="v-real">Appearance correspondences across frames reveal the leftward translation of the queried pen.</p>
+          </article>
+          <article class="step" data-step="2">
+            <p class="step-k"><i class="od o2" aria-hidden="true"></i>2nd order</p>
+            <h3>Motion segments</h3>
+            <p class="formula"><span class="m"><b>S</b><sup>(2)</sup> = <i>f</i>(<i>g</i>(<b>S</b><sup>(1)</sup>))</span></p>
+            <p class="struct">the structure of similar <b>motion</b></p>
+            <p class="v-toy">Similarity is now computed on motion instead of appearance. The whole set that moves with the query lights up, whatever each object looks like, and the look-alike cube moving the other way does not.</p>
+            <p class="v-real">Both the hand and the pen share the query's motion and light up, despite their different appearances.</p>
+          </article>
+          <article class="step" data-step="3">
+            <p class="step-k"><i class="od o3" aria-hidden="true"></i>3rd order</p>
+            <h3>Layout of motion segments</h3>
+            <p class="formula"><span class="m"><b>S</b><sup>(3)</sup> = <i>f</i>(<i>g</i>(<b>S</b><sup>(2)</sup>))</span></p>
+            <p class="struct">the structure of similar <b>motion segments</b></p>
+            <p class="v-toy">Regions are grouped by their motion segments. The map shows the overall motion layout across both sets.</p>
+            <p class="v-real">In practice, trained models use the 3rd order to highlight motion boundaries, where distinct motion segments meet.</p>
+            <p class="step-note">MOSS learns from several orders at once. The 1st and 2nd orders are complementary; adding the 3rd brings no further gain, so the default module uses the first two.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Method ===== -->
+    <section class="block" id="method">
+      <div class="head">
+        <span class="eyebrow">Method</span>
+        <h2>The MOSS module</h2>
+        <p class="lede">One module learns STSS features of several orders and adds them to the features of the model it is inserted into.</p>
+      </div>
+
+      <div class="mod">
+        <figure class="mod-fig">
+          <img src="static/images/fig_module.webp" alt="MOSS module. Left: the STSS encoder g(n) takes S(n) of shape (T,H,W,L,U,V), aggregates space (UV to D), applies a 2D convolution over (H,W) three times, and aggregates time (LD to C) to give M(n) of shape (T,H,W,C). Right: the MOSS module stacks STSS transform and STSS encoder N times; the input and each encoder output pass through an FC layer and are summed." width="1200" height="883" loading="lazy">
+          <figcaption><b>MOSS module.</b> Pairs of STSS transform and STSS encoder are stacked, and every order contributes through its own FC layer.</figcaption>
+        </figure>
+        <ol class="mod-notes">
+          <li>
+            <h4>STSS transform <span class="m"><i>f</i></span></h4>
+            <p>Cosine similarity between each position and its space-time neighborhood: <span class="m">(<i>T</i>,<i>H</i>,<i>W</i>,<i>C</i>) → (<i>T</i>,<i>H</i>,<i>W</i>,<i>L</i>,<i>U</i>,<i>V</i>)</span>. No parameters.</p>
+          </li>
+          <li>
+            <h4>STSS encoder <span class="m"><i>g</i></span></h4>
+            <p>Spatial aggregation <span class="m">(<i>UV</i> → <i>D</i>)</span>, three 2D convolutions over <span class="m">(<i>H</i>,<i>W</i>)</span>, then temporal aggregation <span class="m">(<i>LD</i> → <i>C</i>)</span>, back to a feature map <span class="m"><b>M</b><sup>(<i>n</i>)</sup></span>.</p>
+          </li>
+          <li>
+            <h4>Multi-order fusion</h4>
+            <p>Each order passes through its own FC layer and is added to the input: <span class="m">MOSS(<b>F</b>) = FC(<b>F</b>) + Σ<sub><i>n</i></sub> FC(<b>M</b><sup>(<i>n</i>)</sup>)</span>.</p>
+          </li>
+        </ol>
+      </div>
+
+      <h3 class="sub">Plugs into very different models</h3>
+      <p class="sub-lede">One MOSS module is inserted into each host model. It adds motion cues without changing the rest of the architecture.</p>
+      <div class="arch">
+        <div class="seg" id="arch-tabs" role="tablist" aria-label="Host model">
+          <button type="button" role="tab" id="tab-ar" aria-controls="arch-ar" aria-selected="true">Action recognition</button>
+          <button type="button" role="tab" id="tab-vqa" aria-controls="arch-vqa" aria-selected="false" tabindex="-1">Video LLM</button>
+          <button type="button" role="tab" id="tab-vla" aria-controls="arch-vla" aria-selected="false" tabindex="-1">Robot policy (VLA)</button>
+        </div>
+        <figure class="arch-panel" role="tabpanel" id="arch-ar" aria-labelledby="tab-ar">
+          <img src="static/images/arch_ar.webp" alt="Side4Video with MOSS: frozen spatial S-Blocks on top, a trainable temporal side network of T-Blocks below; a MOSS module between the first S-Block and T-Block feeds motion cues to the temporal encoder." width="1400" height="379" loading="lazy">
+          <figcaption><b>Side4Video.</b> MOSS sits between the frozen spatial encoder and the trainable temporal side network, and feeds multi-order STSS features to the temporal encoder as motion cues.</figcaption>
+        </figure>
+        <figure class="arch-panel" role="tabpanel" id="arch-vqa" aria-labelledby="tab-vqa" hidden>
+          <img src="static/images/arch_vqa.webp" alt="VideoLLaMA3 with MOSS: video frames enter the frozen vision encoder; a trainable MOSS module reads its features, and its output is added before the projector, then the compressor and the LLM answer the query." width="1400" height="1050" loading="lazy">
+          <figcaption><b>VideoLLaMA3-2B.</b> MOSS reads features after the 6th layer of the SigLIP vision encoder. Its output is added before the projector to give the LLM early motion cues.</figcaption>
+        </figure>
+        <figure class="arch-panel" role="tabpanel" id="arch-vla" aria-labelledby="tab-vla" hidden>
+          <img src="static/images/arch_vla.webp" alt="ContextVLA with MOSS: frames enter the vision encoder, where a MOSS module between two S-Blocks adds its output through a residual connection; the frozen LLM and the action expert produce robot actions." width="1400" height="1530" loading="lazy">
+          <figcaption><b>ContextVLA (on GR00T-N1.5).</b> MOSS reads features after the 6th SigLIP layer and adds its output to the following layers through a residual connection.</figcaption>
+        </figure>
+      </div>
+
+      <div class="stats" id="stats">
+        <div><p class="stat-k">Parameters</p><p class="big">+<span data-count="1">1</span>M</p><span>trainable parameters (21M → 22M)</span></div>
+        <div><p class="stat-k">Compute</p><p class="big">+<span data-count="1.9">1.9</span>%</p><span>FLOPs (528G → 538G)</span></div>
+        <div><p class="stat-k">Latency</p><p class="big">+<span data-count="2.1">2.1</span>%</p><span>inference latency (39.2 ms → 40.0 ms)</span></div>
+      </div>
+      <p class="note">Cost of adding MOSS to Side4Video-B for action recognition.</p>
+
+      <div class="abl" id="abl">
+        <div class="abl-head">
+          <h3>Effect of multi-order self-similarity</h3>
+          <p class="small">Top-1 accuracy gain over the same model without STSS.</p>
+        </div>
+        <div class="abl-grid" id="abl-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== Results ===== -->
+    <section class="block" id="results">
+      <div class="head">
+        <span class="eyebrow">Results</span>
+        <h2>Consistent gains on video models, video LLMs, and VLAs</h2>
+      </div>
+
+      <div class="rgroup" id="g-ar">
+        <div class="rhead">
+          <h3 class="sub">Video action recognition</h3>
+          <button type="button" class="replay-btn" data-replay="g-ar">replay</button>
+        </div>
+        <div class="legend" data-legend></div>
+        <div class="panels ar" data-panels></div>
+        <p class="note">Top-1 accuracy (%).</p>
+      </div>
+
+      <div class="rgroup" id="g-vqa">
+        <div class="rhead">
+          <h3 class="sub">Motion-centric video QA</h3>
+          <button type="button" class="replay-btn" data-replay="g-vqa">replay</button>
+        </div>
+        <div class="legend" data-legend></div>
+        <div class="panels vqa" data-panels></div>
+        <p class="note">Accuracy (%).</p>
+      </div>
+
+      <div class="rgroup" id="g-robot">
+        <div class="rhead">
+          <h3 class="sub">Robotics</h3>
+          <button type="button" class="replay-btn" data-replay="g-robot">replay</button>
+        </div>
+        <div class="legend" data-legend></div>
+        <div class="panels robot" data-panels></div>
+        <p class="note">Success rate (%).</p>
+
+        <details class="more">
+        <summary>Show task details</summary>
+        <div class="tasks">
+          <article class="task">
+            <div class="task-img"><img src="static/images/task_movesense_lr.webp" alt="MoveSense left/right: a blue circle on the screen slides left; the robot must choose between bowls marked L and R, and points to L." width="1083" height="378" loading="lazy"></div>
+            <div class="task-b">
+              <div class="task-h"><h4>MoveSense · Left / Right</h4><span class="chip">perceive motion</span></div>
+              <p>A circle on the screen moves left or right. The robot points left when it moves left and right when it moves right.</p>
+              <p class="task-r"><b>95.8%</b> with MOSS <span class="gain">+28.3%p</span></p>
+            </div>
+          </article>
+          <article class="task">
+            <div class="task-img"><img src="static/images/task_movesense_cw.webp" alt="MoveSense clockwise/counter-clockwise: a circle travels around the screen; the robot must point to the bowl for the rotation direction." width="1076" height="378" loading="lazy"></div>
+            <div class="task-b">
+              <div class="task-h"><h4>MoveSense · CW / CCW</h4><span class="chip">perceive motion</span></div>
+              <p>A circle moves clockwise or counter-clockwise. The robot points right for clockwise and left for counter-clockwise.</p>
+              <p class="task-r"><b>99.0%</b> with MOSS <span class="gain">+56.3%p</span></p>
+            </div>
+          </article>
+          <article class="task wide">
+            <div class="task-img"><img src="static/images/task_pong.webp" alt="PongPredict: a ping-pong ball bounces across the screen toward a right wall split into red, green, and blue; the robot points to the green cup before the ball hits the green region." width="1400" height="238" loading="lazy"></div>
+            <div class="task-b">
+              <div class="task-h"><h4>PongPredict</h4><span class="chip">predict motion</span></div>
+              <p>A ping-pong ball travels across the screen. Before it arrives, the robot points to the cup matching the color (red, green, or blue) of the wall region the ball will hit.</p>
+              <p class="task-r"><b>81.5%</b> with MOSS <span class="gain">+29.6%p</span></p>
+            </div>
+          </article>
+          <article class="task wide">
+            <div class="task-img"><img src="static/images/task_conveyor.webp" alt="Conveyor pick-and-place: a humanoid robot watches a box move along a conveyor, grasps it, and places it on the shelf in front." width="1400" height="238" loading="lazy"></div>
+            <div class="task-b">
+              <div class="task-h"><h4>Conveyor Pick-and-Place</h4><span class="chip">interact with moving objects</span></div>
+              <p>A humanoid picks up a box moving on a conveyor and places it on the shelf in front. The conveyor runs at three speeds, one of them unseen in training.</p>
+              <p class="task-r"><b>87.5%</b> with MOSS <span class="gain">+33.3%p</span></p>
+            </div>
+          </article>
+        </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== Videos ===== -->
+    <section class="block" id="videos">
+      <div class="head">
+        <span class="eyebrow">Videos</span>
+        <h2>Before and after MOSS, on real robots</h2>
+      </div>
+      <div class="vbar">
+        <div class="chips" id="vid-task" role="group" aria-label="Robot task">
+          <button type="button" data-k="fast_down" aria-pressed="true">Conveyor PnP</button>
+          <button type="button" data-k="pong" aria-pressed="false">PongPredict</button>
+          <button type="button" data-k="translation" aria-pressed="false">MoveSense · L/R</button>
+          <button type="button" data-k="rotation" aria-pressed="false">MoveSense · CW/CCW</button>
+        </div>
+      </div>
+      <div class="vpair" id="vpair">
+        <figure class="vcell">
+          <figcaption class="who"><span>GR00T-N1.5</span><span class="tag">baseline</span></figcaption>
+          <video muted playsinline preload="none" poster="static/videos/groot_fast_down.webp" aria-label="GR00T-N1.5 rollout" data-who="groot"></video>
+        </figure>
+        <figure class="vcell me">
+          <figcaption class="who"><span>MOSS (ours)</span><span class="tag">ContextVLA + MOSS</span></figcaption>
+          <video muted playsinline preload="none" poster="static/videos/moss_fast_down.webp" aria-label="MOSS rollout" data-who="moss"></video>
+        </figure>
+      </div>
+      <div class="vctl">
+        <button type="button" class="btn-icon" id="v-play" aria-label="Play"></button>
+        <button type="button" class="btn-icon" id="v-restart" aria-label="Restart both clips"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7l1.4.5A4 4 0 1 0 8 4v2L4.8 3.3 8 .5z"/></svg></button>
+        <input type="range" id="v-seek" min="0" max="1000" value="0" step="1" aria-label="Position in both clips">
+        <span class="vtime" id="v-time">0:00 / 0:00</span>
+        <div class="seg small-seg" id="v-rate" role="group" aria-label="Playback speed">
+          <button type="button" data-r="1" aria-pressed="true">1×</button>
+          <button type="button" data-r="2" aria-pressed="false">2×</button>
+        </div>
+      </div>
+      <p class="caption" id="vid-cap"></p>
+    </section>
+
+    <!-- ===== Citation ===== -->
+    <section class="block" id="citation">
+      <div class="head">
+        <span class="eyebrow">Citation</span>
+        <h2>BibTeX</h2>
+      </div>
+      <div class="bib">
+        <button class="copy" type="button" id="copy-bib">Copy</button>
+<pre id="bibtex">@inproceedings{kim2026moss,
+  title     = {Exploring Multi-Order Self-Similarity for Motion Understanding},
+  author    = {Kim, Manjin and Kwon, Heeseung and Alahari, Karteek and Cho, Minsu},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
+}</pre>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>MOSS · POSTECH, RLWRLD, Inria</span>
+    <span>Page layout after <a href="https://gongda0e.github.io/LTHOI/">LT-HOI</a> and <a href="https://chrockey.github.io/PointWAM/">PointWAM</a>.</span>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="static/js/main.js"></script>
+</body>
+</html>
