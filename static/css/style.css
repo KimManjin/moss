@@ -97,9 +97,6 @@ p { margin: 0; }
 .btn svg { width: 15px; height: 15px; fill: currentColor; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
 .btn.ghost:hover { border-color: var(--ink-3); }
-.btn[aria-disabled="true"] { cursor: default; color: var(--ink-2); }
-.btn[aria-disabled="true"]:hover { transform: none; border-color: var(--rule); }
-.btn .soon { font: 500 0.7rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; }
 
 .teaser { margin: clamp(28px, 5vh, 48px) 0 0; }
 .teaser-grid { display: grid; grid-template-columns: 1.387fr 1.087fr; gap: 14px; align-items: stretch; }
